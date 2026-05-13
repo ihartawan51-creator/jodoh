@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game Ramalan Kecocokan Weton</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(120deg, #ff9ebc, #ff6fa7), url('https://i.imgur.com/2s8FQYq.png'); /* background cinta */
+            background-size: cover;
+            background-position: center;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 8px;
+            border: 1px solid #aaa;
+            font-size: 16px;
+        }
+        button {
+            background: #ff4081;
+            color: white;
+            font-size: 18px;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover { background: #e73370; }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #fff0f5;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>RAMALAN JODOH NAK RPL</h2>
+
+    <label>Tanggal Lahir Anda:</label>
+    <input type="date" id="tgl1" />
+
+    <label>Jenis Kelamin Anda:</label>
+    <select id="jk1">
+        <option value="L">Laki-laki</option>
+        <option value="P">Perempuan</option>
+    </select>
+
+    <label>Tanggal Lahir Pasangan:</label>
+    <input type="date" id="tgl2" />
+
+    <label>Jenis Kelamin Pasangan:</label>
+    <select id="jk2">
+        <option value="L">Laki-laki</option>
+        <option value="P">Perempuan</option>
+    </select>
+
+    <button onclick="hitungJodoh()">Lihat Ramalan Jodoh</button>
+
+    <div id="result"></div>
+</div>
+
+<audio id="soundSurprise" src="https://www.myinstants.com/media/sounds/tindeck_1.mp3"></audio>
+
+<script>
+    function getWeton(tgl) {
+        const pasaran = ["Legi", "Pahing", "Pon", "Wage", "Kliwon"];        
+        const hari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];    
+
+        let date = new Date(tgl);
+        let dayIndex = date.getDay();
+
+        let start = new Date("2020-01-01");
+        let selisih = Math.floor((date - start) / (1000*60*60*24));
+        let pasaranIndex = ((selisih % 5) + 5) % 5;
+
+        return hari[dayIndex] + " " + pasaran[pasaranIndex];
+    }
+
+    function nilaiNeptu(weton) {
+        const nilaiHari = {
+            "Minggu": 5, "Senin": 4, "Selasa": 3,
+            "Rabu": 7, "Kamis": 8, "Jumat": 6, "Sabtu": 9
+        };
+
+        const nilaiPasaran = {
+            "Legi": 5, "Pahing": 9, "Pon": 7, "Wage": 4, "Kliwon": 8
+        };
+
+        let [hari, pasaran] = weton.split(" ");
+        return nilaiHari[hari] + nilaiPasaran[pasaran];
+    }
+
+    function ramalanJodoh(total) {
+        if (total <= 20) return "Kurang cocok, perlu banyak penyesuaian.";
+        if (total <= 25) return "Cukup cocok, hubungan bisa stabil.";
+        if (total <= 30) return "Cocok! Hubungan harmonis dan saling mendukung.";
+        if (total <= 35) return "Sangat cocok! Rumah tangga penuh rezeki dan keharmonisan.";
+        return "Jodoh kuat! Sangat serasi dan saling melengkapi.";
+    }
+
+    function hitungJodoh() {
+        let tgl1 = document.getElementById("tgl1").value;
+        let tgl2 = document.getElementById("tgl2").value;
+
+        if (!tgl1 || !tgl2) {
+            document.getElementById("result").innerHTML = "<b>Isi tanggal lahir Anda dan pasangan!</b>";
+            return;
+        }
+
+        let audio = document.getElementById("soundSurprise");
+        audio.play();
+
+        let weton1 = getWeton(tgl1);
+        let weton2 = getWeton(tgl2);
+
+        let totalNeptu = nilaiNeptu(weton1) + nilaiNeptu(weton2);
+        let ramalan = ramalanJodoh(totalNeptu);
+
+        document.getElementById("result").innerHTML = `
+            <h3>Hasil Ramalan Jodoh</h3>
+            Weton Anda: <b>${weton1}</b><br>
+            Weton Pasangan: <b>${weton2}</b><br><br>
+            Total Neptu: <b>${totalNeptu}</b><br><br>
+            Ramalan: <b>${ramalan}</b>
+        `;
+    }
+</script>
+
+<style>
+/* Animasi Hati Berdetak */
+@keyframes heartbeat {
+    0% { transform: scale(1); opacity: 0.9; }
+    25% { transform: scale(1.3); opacity: 1; }
+    50% { transform: scale(1); opacity: 0.9; }
+    75% { transform: scale(1.3); opacity: 1; }
+    100% { transform: scale(1); opacity: 0.9; }
+}
+
+.heart-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    font-size: 60px;
+    color: red;
+    animation: heartbeat 1s infinite;
+}
+</style>
+
+<div class="heart-container">❤️</div>
+
+<footer style="margin-top:20px; font-size:14px; background:red; color:#fff; text-shadow:1px 1px 2px #000; position:fixed; bottom:10px; left:0; right:0; text-align:center; padding:5px 0;">
+NB: Ini hanya game y, jangan baper!!!!!
+</footer>
+
+</body>
+</html>
